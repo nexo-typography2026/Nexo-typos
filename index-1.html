@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nexo.typo | Video Editor & Creative Collaborator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .font-display {
+            font-family: 'Bebas Neue', sans-serif;
+        }
+        
+        .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .typo-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .floating-text {
+            position: absolute;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            color: rgba(255, 255, 255, 0.03);
+            white-space: nowrap;
+            user-select: none;
+        }
+        
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+        }
+        
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: #ff006e;
+            top: 10%;
+            left: -10%;
+        }
+        
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: #3a86ff;
+            bottom: 20%;
+            right: -5%;
+        }
+        
+        .orb-3 {
+            width: 250px;
+            height: 250px;
+            background: #fb5607;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .hero-text {
+            background: linear-gradient(135deg, #fff 0%, #a8a8a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-text-accent {
+            color: #ff006e;
+            -webkit-text-fill-color: #ff006e;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff006e 0%, #ff4d9e 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.3);
+        }
+        
+        .btn-secondary {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .service-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(255, 0, 110, 0.5);
+            box-shadow: 0 25px 50px rgba(255, 0, 110, 0.15);
+        }
+        
+        .instagram-btn {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .instagram-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(220, 39, 67, 0.4);
+        }
+        
+        .dm-btn {
+            background: linear-gradient(135deg, #8338ec 0%, #3a86ff 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .dm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(131, 56, 236, 0.4);
+        }
+        
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #ff006e;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .sticker {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 20;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        
+        .sticker-1 { top: 15%; right: 10%; animation: bounce 2s infinite; }
+        .sticker-2 { top: 25%; left: 8%; animation: wiggle 3s infinite; }
+        .sticker-3 { bottom: 20%; right: 15%; animation: pulse 2.5s infinite; }
+        .sticker-4 { bottom: 30%; left: 12%; animation: rotate 4s infinite linear; }
+        .sticker-5 { top: 60%; right: 5%; animation: float 3s infinite ease-in-out; }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(-10deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-15px) translateX(10px); }
+        }
+        
+        .price-tag {
+            background: linear-gradient(135deg, #ff006e 0%, #8338ec 100%);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .collab-badge {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #60a5fa;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 640px) {
+            .floating-text {
+                font-size: 2rem;
+            }
+            
+            .gradient-orb {
+                filter: blur(40px);
+            }
+            
+            .orb-1 {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .orb-2 {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .orb-3 {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .sticker {
+                font-size: 1.5rem;
+            }
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ff006e;
+            border-radius: 3px;
+        }
+        
+        .highlight-text {
+            background: linear-gradient(90deg, #ff006e, #8338ec, #3a86ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="typo-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div id="floating-texts"></div>
+    </div>
+    
+    <div class="sticker sticker-1">🎬</div>
+    <div class="sticker sticker-2">✨</div>
+    <div class="sticker sticker-3">🔥</div>
+    <div class="sticker sticker-4">💎</div>
+    <div class="sticker sticker-5">⚡</div>
+    
+    <div class="content-layer">
+        <header class="w-full px-4 sm:px-6 lg:px-8 py-6">
+            <div class="max-w-6xl mx-auto flex justify-between items-center">
+                <div class="font-display text-2xl sm:text-3xl tracking-wider">
+                    NEXO<span class="text-[#ff006e]">.</span>TYP<span class="text-[#ff006e]">O</span>
+                </div>
+                <a href="https://www.instagram.com/nexo.typo?igsh=MWpjam96YXA5MWpseA%3D%3D" target="_blank" class="dm-btn px-4 py-2 sm:px-6 sm:py-2 rounded-full text-sm font-medium">
+                    DM for Collab 💬
+                </a>
+            </div>
+        </header>
+        
+        <section class="min-h-[85vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="mb-4">
+                    <span class="price-tag">💰 PAID SERVICES AVAILABLE</span>
+                </div>
+                <h1 class="hero-text font-display text-5xl sm:text-7xl md:text-8xl lg:text-[9rem] leading-none tracking-tight mb-6" id="hero-title">
+                    VIDEO<br>
+                    <span class="hero-text-accent">EDITOR</span>
+                </h1>
+                <p class="text-gray-400 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-6 font-light leading-relaxed px-4">
+                    Professional video editing & creative collaborations. Transform your raw footage into stunning visual stories that captivate and convert.
+                </p>
+                <div class="flex flex-wrap justify-center gap-2 mb-8">
+                    <span class="collab-badge">🎥 Reels</span>
+                    <span class="collab-badge">📱 Shorts</span>
+                    <span class="collab-badge">🎬 Long-form</span>
+                    <span class="collab-badge">🤝 Collabs</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="https://www.instagram.com/nexo.typo?igsh=MWpjam96YXA5MWpseA%3D%3D" target="_blank" class="instagram-btn px-8 py-3 sm:px-10 sm:py-4 rounded-full font-medium text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                        Start a Project
+                    </a>
+                    <a href="https://www.instagram.com/nexo.typo?igsh=MWpjam96YXA5MWpseA%3D%3D" target="_blank" class="btn-secondary px-8 py-3 sm:px-10 sm:py-4 rounded-full font-medium text-sm sm:text-base w-full sm:w-auto text-center">
+                        View My Work
+                    </a>
+                </div>
+            </div>
+        </section>
+        
+        <section class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-heading text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-center">
+                    Premium <span class="highlight-text">Services</span>
+                </h2>
+                <p class="text-gray-400 text-center mb-12 sm:mb-16 max-w-xl mx-auto">
+                    Professional video editing & creative services to elevate your content
+                </p>
+                
+                <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#ff006e]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#ff006e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <span class="price-tag">PAID</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Instagram Reels</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">High-energy, trending reels with smooth transitions, text animations & effects.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#ff006e]">
+                            <span>🎯 Viral-ready edits</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#3a86ff]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#3a86ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <span class="price-tag">PAID</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">YouTube Shorts</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Hook viewers in 3 seconds. Fast-paced shorts with dynamic typography & sound design.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#3a86ff]">
+                            <span>⚡ Maximum retention</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#fb5607]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#fb5607]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                                </svg>
+                            </div>
+                            <span class="price-tag">PAID</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Long-Form Videos</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Documentaries, vlogs & brand stories. Professional color grading & cinematic flow.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#fb5607]">
+                            <span>🎬 Cinematic quality</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#8338ec]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#8338ec]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <span class="collab-badge">COLLAB</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Same-Day Edits</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Rush delivery for urgent content. Perfect for trending topics & time-sensitive posts.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#8338ec]">
+                            <span>🚀 24-48h turnaround</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#06ffa5]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#06ffa5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                            </div>
+                            <span class="collab-badge">COLLAB</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Paid Collaborations</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Partner with me on creative projects. UGC content, brand deals & influencer edits.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#06ffa5]">
+                            <span>🤝 Let's create together</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#ffbe0b]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#ffbe0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <span class="price-tag">PAID</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Motion Graphics</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Animated text, logo reveals, lower thirds & visual effects that make your content pop.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#ffbe0b]">
+                            <span>✨ Eye-catching FX</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#ff006e]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#ff006e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                                </svg>
+                            </div>
+                            <span class="price-tag">PAID</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Sound Design</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Custom audio mixing, trending audio sync, SFX & background music curation.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#ff006e]">
+                            <span>🎵 Perfect audio sync</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#3a86ff]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#3a86ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <span class="collab-badge">COLLAB</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Thumbnail Design</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Click-worthy thumbnails with bold typography & high contrast for maximum CTR.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#3a86ff]">
+                            <span>🖼️ High CTR designs</span>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-[#fb5607]/20 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#fb5607]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                            </div>
+                            <span class="collab-badge">COLLAB</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold mb-2">Content Strategy</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-3">Content planning, trend analysis & posting strategy to grow your audience.</p>
+                        <div class="flex items-center gap-2 text-xs text-[#fb5607]">
+                            <span>📈 Growth focused</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="service-card p-8 sm:p-12 rounded-3xl text-center">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">💎</div>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold mb-4">
+                        Ready to <span class="highlight-text">Collaborate</span>?
+                    </h2>
+                    <p class="text-gray-400 mb-8 max-w-lg mx-auto">
+                        Whether you need professional video editing or want to collaborate on a creative project, let's make something amazing together.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                        <div class="text-center p-4">
+                            <div class="text-3xl mb-2">⚡</div>
+                            <div class="font-semibold text-sm">Fast Delivery</div>
+                            <div class="text-xs text-gray-500">Quick turnaround</div>
+                        </div>
+                        <div class="text-center p-4">
+                            <div class="text-3xl mb-2">🎯</div>
+                            <div class="font-semibold text-sm">Viral Ready</div>
+                            <div class="text-xs text-gray-500">Trend optimized</div>
+                        </div>
+                        <div class="text-center p-4">
+                            <div class="text-3xl mb-2">💯</div>
+                            <div class="font-semibold text-sm">Premium Quality</div>
+                            <div class="text-xs text-gray-500">Professional edits</div>
+                        </div>
+                    </div>
+                    
+                    <a href="https://www.instagram.com/nexo.typo?igsh=MWpjam96YXA5MWpseA%3D%3D" target="_blank" class="instagram-btn px-10 py-4 rounded-full font-medium text-base inline-flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                        Message on Instagram
+                    </a>
+                    <p class="text-xs text-gray-500 mt-4">⚡ Usually responds within 24 hours</p>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="py-6 sm:py-8 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="font-display text-xl sm:text-2xl tracking-wider">
+                    NEXO<span class="text-[#ff006e]">.</span>TYP<span class="text-[#ff006e]">O</span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <a href="https://www.instagram.com/nexo.typo?igsh=MWpjam96YXA5MWpseA%3D%3D" target="_blank" class="text-gray-400 hover:text-white transition-colors">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </a>
+                    <a href="https://www.instagram.com/nexo.typo?igsh=MWpjam96YXA5MWpseA%3D%3D" target="_blank" class="text-gray-400 hover:text-[#8338ec] transition-colors">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div class="max-w-6xl mx-auto mt-4 text-center sm:text-left">
+                <p class="text-gray-500 text-xs sm:text-sm">© 2026 nexo.typo. Premium video editing & creative collaborations.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        const floatingTexts = document.getElementById('floating-texts');
+        const words = ['EDIT', 'CUT', 'REEL', 'VIRAL', 'TREND', 'COLLAB', 'CONTENT', 'CLIPS', 'VIDEO', 'FLOW', 'CREATE', 'PAID'];
+        
+        for (let i = 0; i < 20; i++) {
+            const text = document.createElement('div');
+            text.className = 'floating-text';
+            text.textContent = words[Math.floor(Math.random() * words.length)];
+            text.style.left = Math.random() * 100 + '%';
+            text.style.top = Math.random() * 100 + '%';
+            text.style.transform = `rotate(${Math.random() * 30 - 15}deg)`;
+            floatingTexts.appendChild(text);
+        }
+        
+        gsap.registerPlugin(ScrollTrigger);
+        
+        gsap.utils.toArray('.floating-text').forEach((text, i) => {
+            gsap.to(text, {
+                x: `random(-150, 150)`,
+                y: `random(-150, 150)`,
+                rotation: `random(-30, 30)`,
+                duration: `random(12, 25)`,
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut',
+                delay: i * 0.3
+            });
+        });
+        
+        gsap.to('.orb-1', {
+            x: 100,
+            y: 50,
+            duration: 20,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+        });
+        
+        gsap.to('.orb-2', {
+            x: -80,
+            y: -30,
+            duration: 15,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+        });
+        
+        gsap.to('.orb-3', {
+            x: 60,
+            y: -60,
+            duration: 18,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+        });
+        
+        gsap.from('#hero-title', {
+            opacity: 0,
+            y: 50,
+            duration: 1.2,
+            ease: 'power3.out'
+        });
+        
+        const cards = gsap.utils.toArray('.service-card');
+        if (cards.length > 0) {
+            gsap.from(cards, {
+                y: 20,
+                duration: 0.6,
+                stagger: 0.08,
+                ease: 'power2.out',
+                delay: 0.3
+            });
+        }
+        
+        gsap.from('.sticker', {
+            opacity: 0,
+            scale: 0,
+            duration: 0.6,
+            stagger: 0.2,
+            ease: 'back.out(1.7)',
+            delay: 1
+        });
+    </script>
+</body>
+</html>
